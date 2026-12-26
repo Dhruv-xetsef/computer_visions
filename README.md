@@ -35,11 +35,21 @@ Supports **webcam** and **recorded video inputs**, and provides clean class-base
 
 ```
 📦 project
- ┣ 📜 pose_estimation.py
+ ┣ 📜 pose_estimation_minimum.py
  ┣ 📜 HandTrackingModule.py
  ┣ 📜 face_mesh.py
- ┣ 📜 run_all_dummy.py   # wrapper script
+ ┣ 📜 dummy_runner.py   # wrapper script
  ┗ 📜 README.md
+```
+
+---
+
+## 📦 **Installation**
+
+Use Python 3.10–3.12 in a virtual environment. From the project directory, run
+
+```sh
+python -m pip install -r requirements.txt
 ```
 
 ---
@@ -57,7 +67,7 @@ python HandTrackingModule.py
 Pose estimation:
 
 ```
-python pose_estimation.py
+python pose_estimation_minimum.py
 ```
 
 Face mesh:
@@ -73,58 +83,53 @@ python face_mesh.py
 Run all modules:
 
 ```
-python run_all_dummy.py --mode all
+python dummy_runner.py --mode all
 ```
 
 Run only hand tracking:
 
 ```
-python run_all_dummy.py --mode hand
+python dummy_runner.py --mode hand
 ```
 
 Run with a video file:
 
 ```
-python run_all_dummy.py --video "demo.mp4" --mode pose
+python dummy_runner.py --video "Recording 2025-02-16 141828.mp4" --mode pose
 ```
 
 Choose a webcam:
 
 ```
-python run_all_dummy.py --cam 0
+python dummy_runner.py --cam 0
 ```
 
 ---
 
-## 🎥 **Demo GIFs / Images (Optional)**
+### Read pose landmarks in Python
 
-*Add screenshots or GIFs here to make your repo extra pretty.*
+Call `find_position` once per OpenCV frame, then use `get_position` to read
+the results. Each row contains the landmark ID and its x and y coordinates
+in pixels. If no pose is visible, the result is an empty list.
 
-Example placeholders:
+```python
+import cv2
+from pose_estimation_minimum import PoseDetector
 
+detector = PoseDetector()
+video = cv2.VideoCapture("Recording 2025-02-16 141828.mp4")
+try:
+    ok, frame = video.read()
+    if not ok:
+        raise RuntimeError("Could not read the sample video")
+    detector.find_position(frame, draw=False)
+    print(detector.get_position(frame, draw=False))
+finally:
+    video.release()
+    detector.pose.close()
 ```
-![Hand Tracking Demo](images/hand_demo.gif)
-![Pose Estimation Demo](images/pose_demo.gif)
-![Face Mesh Demo](images/face_demo.gif)
-```
 
----
-
-## 📦 **Installation**
-
-Make sure you have Python 3.10–3.12 installed.
-
-Install required packages:
-
-```
-pip install opencv-python mediapipe numpy
-```
-
-Or if you are using conda:
-
-```
-conda install -c conda-forge opencv mediapipe numpy
-```
+Run the pose tests without a webcam using `python -m unittest discover -s tests`.
 
 ---
 
