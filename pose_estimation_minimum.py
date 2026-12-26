@@ -25,19 +25,23 @@ class PoseDetector:
             if draw:
                 self.mpDraw.draw_landmarks(img, self.results.pose_landmarks, self.mpPose.POSE_CONNECTIONS)  # Draw landmarks
         return img
+
     def get_position(self, img, draw=True):
-        lmList = []  # Store landmarks
-        if self.results.pose_landmarks:  # If poses are detected
-            for id, lm in enumerate(self.results.pose_landmarks.landmark):
-                h, w, c = img.shape
-                #print(id, lm)  # This will give the id number and position of each landmark
-                cx, cy = int(lm.x * w), int(lm.y * h) #this is to make ther coordinates of the file or the desired location of the thing or the part that that one want t retrive in terms of their id and the coordinated in the integer
-                lmList.append([id, cx, cy])  #this wil add the id and the coordinates of the obtainesd items of the speific elemnt to the list
-                if draw:                
-                    cv.circle(img , (cx,cy), 5, (255,0,0), cv.FILLED)#draw the circle on the landmarks
-                #print(id,lmList)#this will give the id number and position of each landmark
-                return lmList
-def main():    
+        """Return [id, x, y] in pixels for each landmark in the last frame."""
+        if self.results is None or not self.results.pose_landmarks:
+            return []
+
+        height, width = img.shape[:2]
+        positions = []
+        for index, landmark in enumerate(self.results.pose_landmarks.landmark):
+            x, y = int(landmark.x * width), int(landmark.y * height)
+            positions.append([index, x, y])
+            if draw:
+                cv.circle(img, (x, y), 5, (255, 0, 0), cv.FILLED)
+        return positions
+
+
+def main():
     cap = cv.VideoCapture(0)  # Capturing video from webcam
     pTime = 0  # Initialize previous time
     detector = PoseDetector()  # just add the name of this file in front of it to make use of this code  like import advance_computer.visions as acv1 then detector = acv2.handDetector()
@@ -45,12 +49,10 @@ def main():
         success, img = cap.read()
         if not success:
             continue  # Skip frame if not read properly
-        img = detector.find_position(img)  # Detect pose
-        lmList = detector.find_position(img)# get the list 
-        if len(lmList)!=0:
-
-            print(lmList)
-        #.print(lmList)
+        img = detector.find_position(img)
+        positions = detector.get_position(img, draw=False)
+        if positions:
+            print(positions)
         cTime = time.time()
         fps = 1 / (cTime - pTime) if (cTime - pTime) != 0 else 0
         pTime = cTime  # Update previous time
