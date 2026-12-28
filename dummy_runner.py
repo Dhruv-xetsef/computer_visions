@@ -13,6 +13,7 @@ Usage:
 """
 
 import os
+import sys
 os.environ["TF_CPP_MIN_LOG_LEVEL"] = "2"  # reduce Mediapipe/TFLite INFO spam
 
 import cv2 as cv
@@ -183,10 +184,12 @@ def main():
     if args.video:
         cap = cv.VideoCapture(args.video)
     else:
-        # use CAP_DSHOW on Windows to avoid weird camera frames
-        cap = cv.VideoCapture(args.cam, cv.CAP_DSHOW)
+        # DirectShow is Windows-only. Let OpenCV choose on other platforms.
+        backend = cv.CAP_DSHOW if sys.platform == "win32" else cv.CAP_ANY
+        cap = cv.VideoCapture(args.cam, backend)
 
     if not cap.isOpened():
+        cap.release()
         print("Error: cannot open video/camera:", args.video or args.cam)
         return
 

@@ -1,3 +1,5 @@
+import sys
+
 import cv2 as cv
 import numpy as np
 import mediapipe as mp
@@ -52,8 +54,13 @@ class handDetector():
 def main():
     #dummy code starts   by this dummy code one can use this code in different project
     pTime = 0
-    # use CAP_DSHOW on Windows to avoid weird camera frames; try index 0 (most common)
-    cap = cv.VideoCapture(0, cv.CAP_DSHOW)
+    # DirectShow is Windows-only. Let OpenCV choose on other platforms.
+    backend = cv.CAP_DSHOW if sys.platform == "win32" else cv.CAP_ANY
+    cap = cv.VideoCapture(0, backend)
+    if not cap.isOpened():
+        cap.release()
+        print("Error: cannot open webcam 0")
+        return
 
     detector = handDetector()# just ad the name of this file in fronyt of it to make use of this code  like import advance_computer.visions as acv1 then detector = acv2.handDetector()
     
