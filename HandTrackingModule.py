@@ -30,21 +30,25 @@ class handDetector():
                     self.mpDraw.draw_landmarks(img, handLms, self.mphands.HAND_CONNECTIONS)
         return img
 
+    def findPosition(self, img, handNo=0, draw=True):
+        """Return [id, x, y] landmarks or an empty list if the hand is absent."""
+        if self.results is None or not self.results.multi_hand_landmarks:
+            return []
+
+        hands = self.results.multi_hand_landmarks
+        if not -len(hands) <= handNo < len(hands):
+            return []
+
+        height, width = img.shape[:2]
+        positions = []
+        for idx, landmark in enumerate(hands[handNo].landmark):
+            x, y = int(landmark.x * width), int(landmark.y * height)
+            positions.append([idx, x, y])
+            if draw:
+                cv.circle(img, (x, y), 8, (255, 0, 255), cv.FILLED)
+        return positions
 
 
-    def findPosition(self , img , handNo=0 , draw=True):#getting for one hand only to get for multiple hand change that  parameter
-        lmList =[]#an empty list that will return the required resultes of thius function
-        if self.results.multi_hand_landmarks:
-            myHand = self.results.multi_hand_landmarks[handNo]#this will get the hand number
-            for id , lm in enumerate(myHand.landmark):#here we are passing the landmark 
-                h, w, c  = img.shape #height, width, channel
-                cx, cy = int(lm.x*w), int(lm.y*h)
-                #print(id, cx, cy)
-                lmList.append([id, cx, cy])#appends the elements in the list
-                if draw:
-                    cv.circle(img, (cx, cy), 8, (255,0,255), cv.FILLED)
-            
-        return lmList
 def main():
     #dummy code starts   by this dummy code one can use this code in different project
     pTime = 0
